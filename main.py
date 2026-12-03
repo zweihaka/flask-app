@@ -1,6 +1,9 @@
+import os
 from flask import Flask, jsonify, request
 
 app = Flask(__name__)
+
+APP_VERSION = os.environ.get("APP_VERSION", "unknown")
 
 @app.route('/', methods = ['GET'])
 def index_page():
@@ -13,3 +16,7 @@ def healthcheck():
     "status": "healthy"
   }
   return jsonify(msg)
+
+@app.route('/version', methods = ['GET'])
+def version():
+  return jsonify({"version": APP_VERSION})
