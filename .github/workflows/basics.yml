@@ -1,0 +1,22 @@
+#---------
+# Basics
+# --------
+name: Workflow for test
+
+on:
+  push:
+    branches: ["main"]
+
+jobs:
+  chungus_job:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Print a message
+        run: echo "Bye bye, World!"
+
+      - name: list files in current repository
+        run:  ls -la
