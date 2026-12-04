@@ -1,9 +1,6 @@
-FROM python:3.14 AS build
+FROM python:3.14-alpine AS build
 
-RUN apt-get update && apt-get install -y \
-    build-essential \
-    gcc \
-    && rm -rf /var/lib/apt/lists/*
+RUN apk add --no-cache build-base
 
 WORKDIR /src
 
@@ -20,8 +17,8 @@ RUN addgroup -S appgroup && \
     adduser -S appuser -G appgroup
 
 ARG APP_VERSION=dev
-
 ENV PYTHONDONTWRITEBYTECODE=TRUE \
+    PYTHONUNBUFFERED=TRUE \
     APP_VERSION=${APP_VERSION}
 
 COPY --from=build /venv /venv
