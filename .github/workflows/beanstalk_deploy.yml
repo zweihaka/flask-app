@@ -46,6 +46,7 @@ jobs:
 
   CD-part:
     runs-on: ubuntu-latest
+    needs: [CI-part]
     
     steps:
 
