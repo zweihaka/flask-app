@@ -1,0 +1,35 @@
+#---------
+# Deploying our container to AWS Beanstalk
+# --------
+name: Deploy a container to AWS Beanstalk
+env:
+  AWS_S3_BUCKET_NAME: "mkoval-test-253650698585-us-east-1-an"
+  AWS_IAM_ROLE_ARN  : "arn:aws:iam::253650698585:role/mkoval-githubactions-test"
+  AWS_DEFAULT_REGION: "us-east-1"
+
+permissions:
+  id-token: write
+  contents: read
+
+on:
+  push:
+    branches: 
+      - main
+
+jobs:
+  CI:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v7
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-region    : ${{ env.AWS_DEFAULT_REGION }}
+          role-to-assume: ${{ env.AWS_IAM_ROLE_ARN }}
+
+      - name: Test AWS Creds setup
+        run: aws sts get-caller-identity
+            
