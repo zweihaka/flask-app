@@ -20,3 +20,7 @@ def healthcheck():
 @app.route('/version', methods = ['GET'])
 def version():
   return jsonify({"version": APP_VERSION})
+
+@app.route('/testing', methods = ['GET'])
+def testing():
+  return jsonify({"test": "Test"})
