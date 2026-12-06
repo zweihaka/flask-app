@@ -20,10 +20,11 @@ on:
       - main
 
 jobs:
-  CI:
+  CI-part:
     runs-on: ubuntu-latest
 
     steps:
+
       - name: Checkout repo
         uses: actions/checkout@v7
 
@@ -38,15 +39,32 @@ jobs:
           aws-region    : ${{ env.DEFAULT_REGION }}
 
       - name: Push into S3 Bucket
-        run: aws s3 cp ${{ env. DEPLOY_PACKAGE_NAME }} s3://${{ env.S3_BUCKET_NAME }}
+        run: aws s3 cp ${{ env.DEPLOY_PACKAGE_NAME }} s3://${{ env.S3_BUCKET_NAME }}
 
       - name: CI Part Succeded
         run: echo "CI Part finished succesfully!"
 
+  CD-part:
+    runs-on: ubuntu-latest
+    
+    steps:
 
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ env.IAM_ROLE_ARN }}
+          aws-region    : ${{ env.DEFAULT_REGION }}
 
+      - name: Create new ElasticBeanstalk Application
+        run: |
+          aws elasticbeanstalk create-application-version  \
+          --application-name ${{ env.EB_APPLICATION_NAME }} \
+          --source-bundle S3Bucket="${{ env.S3_BUCKET_NAME }}", S3Key="${{ env.DEPLOY_PACKAGE_NAME }}"  \
+          --version-label "Version-${{ github.sha }}" \
+          --description "CommitSHA-${{ github.sha }}"
 
+      - name: Deploy new ElasticBeanstalk Application Version
+        run: aws elasticbeanstalk update-environment --environment-name ${{ env.EB_APPLICATION_NAME }} --version-label "Version-${{ github.sha }}"
 
-
-
-
+      - name: CD Part Succeded
+        run: echo "CD Part finished succesfully"
